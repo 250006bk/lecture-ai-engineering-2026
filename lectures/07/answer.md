@@ -4,21 +4,69 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行： `  + website_bucket_name        = (known after apply)`
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
-```text
+     ```text
+     # aws_lambda_function.chat will be created
+     + resource "aws_lambda_function" "chat" {
+          + architectures                  = (known after apply)
+          + arn                            = (known after apply)
+          + code_sha256                    = (known after apply)
+          + filename                       = "./.build/chat_lambda.zip"
+          + function_name                  = "simplechat-chat"
+          + handler                        = "index.lambda_handler"
+          + id                             = (known after apply)
+          + invoke_arn                     = (known after apply)
+          + last_modified                  = (known after apply)
+          + memory_size                    = 128
+          + package_type                   = "Zip"
+          + publish                        = false
+          + qualified_arn                  = (known after apply)
+          + qualified_invoke_arn           = (known after apply)
+          + region                         = "us-east-1"
+          + reserved_concurrent_executions = -1
+          + response_streaming_invoke_arn  = (known after apply)
+          + role                           = (known after apply)
+          + runtime                        = "python3.14"
+          + signing_job_arn                = (known after apply)
+          + signing_profile_version_arn    = (known after apply)
+          + skip_destroy                   = false
+          + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+          + source_code_size               = (known after apply)
+          + tags_all                       = {
+               + "Environment" = "Dev"
+               + "ManagedBy"   = "Terraform"
+               + "Project"     = "simplechat"
+          }
+          + timeout                        = 30
+          + version                        = (known after apply)
 
-```
+          + environment {
+               + variables = {
+               + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+               + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+               }
+          }
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+          + ephemeral_storage (known after apply)
+
+          + logging_config (known after apply)
+
+          + tracing_config (known after apply)
+     }
+     ```
+
+- STEP 4 の apply の最後の行： `Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
+- STEP 4 の `cloudfront_distribution_id`： "E1KLR4V6U3Z1G"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）： `HTTP/2 401`
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
-```text
-
-```
+     ```text
+     2026-12-05T05:29:44.877000+00:00 2026/12/05/[$LATEST]d9d0321bd2d44795aed59dbee787bb78 Using model: us.amazon.nova-lite-v1:0
+     2026-12-05T05:29:47.078000+00:00 2026/12/05/[$LATEST]d9d0321bd2d44795aed59dbee787bb78 Bedrock response: {"output": {"message": {"content": [{"text": "Bedrock Chatbotとは、Amazon Web Services (AWS) が提供する自然言語処理（NLP）および機械学習サービスに基づく、チャットボット構築のためのプラットフォームです。このプラットフォームは、開発者が高度なAIチャットボットを迅速かつ効率的に作成、展開、管理できるように設計されています。\n\n主な特徴と機能には以下が含まれます：\n\n1. **高度な自然言語理解（NLU）**：Bedrock Chatbotは、ユーザーのテキスト入力を正確に理解し、適切な応答を生成するために強力な自然言語理解機能を提供します。\n\n2. **機械学習の柔軟性**：開発者は、AWS Bedrockを通じて利用可能な幅広い機械学習モデルやサービスを活用して、独自のチャットボットロジックを構築できます。\n\n3. **統合されたサービス**：AWSの他のサービス（例：Lambda、API Gateway、DynamoDBなど）とシームレスに統合できるため、チャットボットの機能を拡張し、カスタムソリューションを構築することが容易です。\n\n4. **スケーラビリティと信頼性**：AWSのインフラストラクチャを利用することで、チャットボットは高度なスケーラビリティと信頼性を実現できます。これにより、大規模なユーザーベースに対応することが可能になります。\n\n5. **開発者フレンドリー**：AWSが提供する開発者ツールやサポートを通じて、開発者はチャットボットの構築と管理を容易に行えます。\n\nBedrock Chatbotは、企業が顧客エンゲージメントを向上させ、自動化されたサポートを提供し、業務効率を高めるための強力なツールとなります。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 6, "outputTokens": 396, "totalTokens": 402, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+     2026-12-05T05:29:47.080000+00:00 2026/12/05/[$LATEST]d9d0321bd2d44795aed59dbee787bb78 REPORT RequestId: 573b5d19-1bb1-4adc-9467-113aa726a257    Duration: 3960.06 ms    Billed Duration: 4284 ms Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 323.34 ms
+     ```
 
 - 気づき・疑問：
 
@@ -26,11 +74,78 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎 (/ 実装 / 発展1 / 発展2)
 - やったこと：
+     - 基礎： 初回デプロイを完了し、動作を確かめます
+     - 実装： 設定かコードを 1 か所変更し、差分を読んで再デプロイします
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+     - 動作：
+          - 時刻： 2026-12-05T05:29:44.877000+00:00 ～ 2026-12-05T05:29:47.080000+00:00
+          - 使ったモデル： `us.amazon.nova-lite-v1:0`
+          - トークン数： 合計 402 (入力 6, 出力 396)
+          - 実行時間： 3960.06 ms (`Duration`)
+     - 公開範囲： 登録済み email address・変更済み password 保有者
+     - 構成 `terraform state list`：
+          ```
+          data.archive_file.chat_lambda
+          data.aws_caller_identity.current
+          data.aws_cloudfront_cache_policy.caching_optimized
+          data.aws_cloudfront_response_headers_policy.security_headers
+          data.aws_iam_policy_document.chat_lambda_bedrock
+          data.aws_iam_policy_document.lambda_assume_role
+          data.aws_iam_policy_document.website_bucket
+          data.aws_region.current
+          aws_api_gateway_authorizer.cognito
+          aws_api_gateway_deployment.chatbot
+          aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]
+          aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]
+          aws_api_gateway_integration.chat_post
+          aws_api_gateway_integration.options["chat"]
+          aws_api_gateway_integration.options["root"]
+          aws_api_gateway_integration_response.options["chat"]
+          aws_api_gateway_integration_response.options["root"]
+          aws_api_gateway_method.chat_post
+          aws_api_gateway_method.options["chat"]
+          aws_api_gateway_method.options["root"]
+          aws_api_gateway_method_response.options["chat"]
+          aws_api_gateway_method_response.options["root"]
+          aws_api_gateway_resource.chat
+          aws_api_gateway_rest_api.chatbot
+          aws_api_gateway_stage.prod
+          aws_cloudfront_distribution.website
+          aws_cloudfront_origin_access_control.website
+          aws_cloudwatch_log_group.chat_lambda
+          aws_cognito_user.allowed[0]
+          aws_cognito_user_pool.chatbot
+          aws_cognito_user_pool_client.chatbot
+          aws_iam_role.chat_lambda
+          aws_iam_role_policy.chat_lambda_bedrock
+          aws_iam_role_policy_attachment.chat_lambda_basic
+          aws_lambda_function.chat
+          aws_lambda_permission.api_gateway
+          aws_s3_bucket.website
+          aws_s3_bucket_cors_configuration.website
+          aws_s3_bucket_policy.website
+          aws_s3_bucket_public_access_block.website
+          aws_s3_object.config_js
+          aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+          aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+          aws_s3_object.index_html
+          ```
+     - 月額試算： USD 2.2896 (366.336円、$/160円換算)
+          1. 1 か月の質問数を仮定： 利用者 100 人 × 1 日 10 回 × 20 日 = 20,000 回;
+          2. 1 回あたりの入力・出力のトークン数： 入力 6, 出力 396;
+          3. 使ったモデル（Amazon Nova Lite `us.amazon.nova-lite-v1:0`）の入力・出力の単価 (https://aws.amazon.com/jp/bedrock/pricing/)：
+               - Price per 1M input tokens: USD 0.072;
+               - Price per 1M output tokens: USD 0.288;
+          4. 20,000 回 × (6/1M × 0.072 + 396/1M × 0.288) = USD 2.2896 (366.336円、$/160円換算)
 - AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+     - AI ツールを使った箇所：
+          - `Rebuild Containder` ができず（検索結果に該当なし）、原因（結果的に、拡張機能が未インストール）を調べた;
+          - 複数ある "Duration" の違い（どれが "実行時間" に該当するか）を調べた;
+          - "`terraform state list` で一覧を表示" の仕方を調べた;
+     - 自分で確かめた範囲： 全部
+- 気づき・疑問： AWS の webサイトには非常に手軽な雰囲気が醸し出されていたが、実際はファイル数や手続きが多く複雑
 
 ### 実装 の記録
 
