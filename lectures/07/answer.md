@@ -74,7 +74,7 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 (/ 実装 / 発展1 / 発展2)
+- どこまで進んだか：基礎 / 実装 (/ 発展1 / 発展2)
 - やったこと：
      - 基礎： 初回デプロイを完了し、動作を確かめます
      - 実装： 設定かコードを 1 か所変更し、差分を読んで再デプロイします
@@ -152,10 +152,68 @@
 <!-- 実装まで進んだら書きます。 -->
 
 - 変更したところと理由：
+     - 変更したところ： モデル (`terraform.tfvars` の `us.amazon.nova-lite-v1:0` → `us.amazon.nova-micro-v1:0`);
+     - 理由： 最終課題に向けて、Nova Micro に興味があったから;
 - plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
+     - 最後の行： `Apply complete! Resources: 0 added, 1 changed, 0 destroyed.`;
+     - 変わるリソース：
+          ```
+          # aws_lambda_function.chat will be updated in-place
+          ~ resource "aws_lambda_function" "chat" {
+               id                             = "simplechat-chat"
+               tags                           = {}
+               # (32 unchanged attributes hidden)
 
+               ~ environment {
+                    ~ variables = {
+                    ~ "MODEL_ID"                = "us.amazon.nova-lite-v1:0" -> "us.amazon.nova-micro-v1:0"
+                         # (1 unchanged element hidden)
+                    }
+               }
+
+               # (3 unchanged blocks hidden)
+          }
+          ```
+- 変更の前後の結果（同じ質問での違い）：
+     - 要旨や論調は変わらず;
+     - 初期化に要する時間は Nova Lite の方が短く、実行時間・課金対象時間は Nova Micro の方が短い（56 tokens 差の影響?）;
+
+     || Nova Lite | Nova Micro |
+     |-|-|-|
+     | inputTokens（同じ質問） | 6 | 6 |
+     | outputTokens | 396 | 340 |
+     | totalTokens | 402 | 346 |
+     |  |  |  |
+     | Duration | 3960.06 ms | **3344.63 ms** |
+     | Billed Duration | 4284 ms | **3705 ms** |
+     | Memory Size（変わらず） | 128 MB | 128 MB |
+     | Max Memory Used（変わらず） | 90 MB | 90 MB |
+     | Init Duration | **323.34 ms** | 360.20 ms |
+
+- 戻し方と、戻した結果：
+     - 戻し方：
+          1. `terraform.tfvars` の `us.amazon.nova-micro-v1:0` → `us.amazon.nova-lite-v1:0`;
+          2. 以下のコマンド実行：
+               ```
+               cd simplechat/terraform
+               terraform plan -out=day7.tfplan
+               terraform apply day7.tfplan
+               ```
+     - 戻した結果：
+          ```
+          Plan: 0 to add, 1 to change, 0 to destroy.
+
+          Changes to Outputs:
+          ~ model_id                   = "us.amazon.nova-micro-v1:0" -> "us.amazon.nova-lite-v1:0"
+
+          ...
+
+          Saved the plan to: day7.tfplan
+
+          ...
+
+          Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+          ```
 ### 発展1 の記録
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
