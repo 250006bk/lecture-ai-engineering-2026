@@ -68,13 +68,13 @@
      2026-12-05T05:29:47.080000+00:00 2026/12/05/[$LATEST]d9d0321bd2d44795aed59dbee787bb78 REPORT RequestId: 573b5d19-1bb1-4adc-9467-113aa726a257    Duration: 3960.06 ms    Billed Duration: 4284 ms Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 323.34 ms
      ```
 
-- 気づき・疑問：
+- 気づき・疑問： AWS の webサイトでは手軽な雰囲気が醸し出されていたが、実際はファイル数や手続きが多く複雑
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 (/ 発展1 / 発展2)
+- どこまで進んだか：基礎 / 実装
 - やったこと：
      - 基礎： 初回デプロイを完了し、動作を確かめます
      - 実装： 設定かコードを 1 か所変更し、差分を読んで再デプロイします
@@ -132,20 +132,21 @@
           aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
           aws_s3_object.index_html
           ```
-     - 月額試算： USD 2.2896 (366.336円、$/160円換算)
+
+     - 月額試算： USD 1.908 (305.28円、$/160円換算)
           1. 1 か月の質問数を仮定： 利用者 100 人 × 1 日 10 回 × 20 日 = 20,000 回;
           2. 1 回あたりの入力・出力のトークン数： 入力 6, 出力 396;
-          3. 使ったモデル（Amazon Nova Lite `us.amazon.nova-lite-v1:0`）の入力・出力の単価 (https://aws.amazon.com/jp/bedrock/pricing/)：
-               - Price per 1M input tokens: USD 0.072;
-               - Price per 1M output tokens: USD 0.288;
-          4. 20,000 回 × (6/1M × 0.072 + 396/1M × 0.288) = USD 2.2896 (366.336円、$/160円換算)
+          3. 使ったモデル（Amazon Nova Lite `us.amazon.nova-lite-v1:0`; region "us-east-1 米国東部（バージニア北部）"; "地理的クロスリージョン推論およびリージョン内"; "Standard Tier"）の入力・出力の単価 (https://aws.amazon.com/jp/bedrock/pricing/)：
+               - Price per 1M input tokens: USD 0.06;
+               - Price per 1M output tokens: USD 0.24;
+          4. 20,000 回 × (6/1M × 0.06 + 396/1M × 0.24) = USD 1.908 (305.28円、160円/$換算)
 - AI ツールを使った箇所と、自分で確かめた範囲：
      - AI ツールを使った箇所：
           - `Rebuild Containder` ができず（検索結果に該当なし）、原因（結果的に、拡張機能が未インストール）を調べた;
           - 複数ある "Duration" の違い（どれが "実行時間" に該当するか）を調べた;
           - "`terraform state list` で一覧を表示" の仕方を調べた;
      - 自分で確かめた範囲： 全部
-- 気づき・疑問： AWS の webサイトには非常に手軽な雰囲気が醸し出されていたが、実際はファイル数や手続きが多く複雑
+- 気づき・疑問： region により単価が異なる ("米国東部" < "アジアパシフィック")
 
 ### 実装 の記録
 
@@ -247,6 +248,6 @@
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済
+- `terraform destroy` の最後の行： `Destroy complete! Resources: 36 destroyed.`
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）： `バケット simplechat-tfstate-<アカウント ID>-us-east-1 を削除しました。`
